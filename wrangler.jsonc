@@ -1,0 +1,18 @@
+{
+  // Girls Dinner BD - Cloudflare Worker settings.
+  // Only change the database_id line (see the guide). Keep everything else as it is.
+  "name": "girls-dinner-bd",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "girls-dinner-db",
+      "database_id": "9e4c6a82-df16-485e-9b97-f15740fb38a7"
+    }
+  ]
+}
