@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Login — Girls Dinner BD</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=League+Spartan:wght@400;600;700;800&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+<div class="app">
+<main id="main">
+<h1 class="page-title" id="title">Welcome back</h1>
+<div class="switch"><button type="button" id="tLogin" class="on">Login</button><button type="button" id="tReg">Create account</button></div>
+<form id="login" novalidate>
+  <div class="field"><label for="le">Email</label><input class="in" id="le" type="email" autocomplete="email" maxlength="254"></div>
+  <div class="field"><label for="lp">Password</label><input class="in" id="lp" type="password" autocomplete="current-password" maxlength="100"></div>
+  <div class="err" id="lerr" role="alert"></div>
+  <button class="pill btn" type="submit" id="lgo">Login</button>
+</form>
+<form id="reg" novalidate style="display:none">
+  <div class="field"><label for="rn">Your name</label><input class="in" id="rn" autocomplete="name" maxlength="60"></div>
+  <div class="field"><label for="re">Email</label><input class="in" id="re" type="email" autocomplete="email" maxlength="254"></div>
+  <div class="field"><label for="rph">Mobile number (optional)</label><input class="in" id="rph" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" maxlength="20"></div>
+  <div class="field"><label for="rp">Password (8+ characters)</label><input class="in" id="rp" type="password" autocomplete="new-password" maxlength="100"></div>
+  <div class="err" id="rerr" role="alert"></div>
+  <button class="pill btn" type="submit" id="rgo">Create account</button>
+</form>
+<a class="link-line" href="checkout.html" id="guest" style="display:none">Or checkout without an account</a>
+</main>
+</div>
+<script src="assets/shared.js"></script>
+<script>
+(function () {
+  GD.chrome(3);
+  var next = GD.qs('next') || '';
+  if (!/^[a-z0-9\-]+\.html(\?[a-z0-9=&%_\-]*)?$/i.test(next)) next = 'account.html';
+  if (GD.cart.count() > 0) document.getElementById('guest').style.display = 'block';
+  GD.me().then(function (u) { if (u) location.replace(next); });
+
+  var tL = document.getElementById('tLogin'), tR = document.getElementById('tReg'), fL = document.getElementById('login'), fR = document.getElementById('reg'), title = document.getElementById('title');
+  function mode(reg) {
+    tL.classList.toggle('on', !reg); tR.classList.toggle('on', reg);
+    fL.style.display = reg ? 'none' : 'block'; fR.style.display = reg ? 'block' : 'none';
+    title.textContent = reg ? 'Join us ♡' : 'Welcome back';
+  }
+  tL.onclick = function () { mode(false); }; tR.onclick = function () { mode(true); };
+  if (location.hash === '#register') mode(true);
+
+  function submit(form, btn, errEl, path, body, label) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); errEl.classList.remove('show');
+      btn.disabled = true; btn.textContent = 'Please wait…';
+      GD.api(path, { method: 'POST', body: body() }).then(function () { location.href = next; }).catch(function (x) {
+        btn.disabled = false; btn.textContent = label;
+        errEl.textContent = x.message; errEl.classList.add('show');
+      });
+    });
+  }
+  var v = function (id) { return document.getElementById(id).value; };
+  submit(fL, document.getElementById('lgo'), document.getElementById('lerr'), 'auth/login', function () { return { email: v('le'), password: v('lp') }; }, 'Login');
+  submit(fR, document.getElementById('rgo'), document.getElementById('rerr'), 'auth/register', function () { return { name: v('rn'), email: v('re'), phone: v('rph'), password: v('rp') }; }, 'Create account');
+})();
+</script>
+</body>
+</html>

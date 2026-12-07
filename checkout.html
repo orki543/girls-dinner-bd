@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Checkout — Girls Dinner BD</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=League+Spartan:wght@400;600;700;800&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+<div class="app">
+<main id="main">
+<h1 class="page-title">Checkout</h1>
+<div id="box"><p class="loading">Loading…</p></div>
+</main>
+</div>
+<script src="assets/shared.js"></script>
+<script>
+(function () {
+  GD.chrome(2);
+  var box = document.getElementById('box');
+  var cart = GD.cart.get();
+  if (!cart.length) { location.replace('cart.html'); return; }
+
+  Promise.all([GD.settings(), GD.me()]).then(function (res) {
+    var S = res[0], user = res[1];
+    return GD.api('products?ids=' + cart.map(function (i) { return i.id; }).join(',') + '&limit=100').then(function (d) {
+      start(S, user, d.products);
+    });
+  }).catch(function (e) { box.innerHTML = '<p class="empty-note">' + GD.esc(e.message) + '</p>'; });
+
+  function start(S, user, products) {
+    var byId = {}; products.forEach(function (p) { byId[p.id] = p; });
+    var lines = [], bad = false;
+    cart.forEach(function (i) {
+      var p = byId[i.id];
+      if (!p || p.stock < i.qty) { bad = true; return; }
+      lines.push({ p: p, qty: i.qty });
+    });
+    if (bad || !lines.length) { location.replace('cart.html'); return; }
+
+    var subtotal = lines.reduce(function (n, l) { return n + l.p.price * l.qty; }, 0);
+    var shipD = parseInt(S.ship_dhaka, 10) || 0, shipO = parseInt(S.ship_outside, 10) || 0, freeOver = parseInt(S.free_ship_over, 10) || 0;
+    function shipFor(area) { var s = area === 'outside' ? shipO : shipD; return freeOver > 0 && subtotal >= freeOver ? 0 : s; }
+    var methods = [{ v: 'cod', label: 'Cash on delivery', hint: 'Pay when you receive your order' }];
+    if (S.bkash_number) methods.push({ v: 'bkash', label: 'bKash', hint: 'Send money to ' + S.bkash_number });
+    if (S.nagad_number) methods.push({ v: 'nagad', label: 'Nagad', hint: 'Send money to ' + S.nagad_number });
+
+    var items = lines.map(function (l) { return '<div><span>' + GD.esc(l.p.name) + ' × ' + l.qty + '</span><span>' + GD.esc(GD.fmt(l.p.price * l.qty)) + '</span></div>'; }).join('');
+
+    box.innerHTML =
+      '<div class="sum" style="margin:0 0 26px">' + items +
+      '<div><span>Subtotal</span><span id="sSub">' + GD.esc(GD.fmt(subtotal)) + '</span></div>' +
+      '<div><span>Delivery</span><span id="sShip"></span></div>' +
+      '<div class="total"><span>Total</span><span id="sTotal"></span></div></div>' +
+      '<form id="f" novalidate>' +
+      '<div class="field"><label for="name">Your name</label><input class="in" id="name" autocomplete="name" maxlength="80"></div>' +
+      '<div class="field"><label for="phone">Mobile number</label><input class="in" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" maxlength="20"></div>' +
+      '<div class="field"><label for="address">Delivery address</label><textarea class="in" id="address" autocomplete="street-address" maxlength="300" placeholder="House, road, area, city"></textarea></div>' +
+      '<div class="field"><span class="legend">Delivery area</span>' +
+        '<label class="opt"><input type="radio" name="area" value="dhaka" checked><span>Inside Dhaka</span><span class="right">' + GD.esc(GD.fmt(shipFor('dhaka'))) + '</span></label>' +
+        '<label class="opt"><input type="radio" name="area" value="outside"><span>Outside Dhaka</span><span class="right">' + GD.esc(GD.fmt(shipFor('outside'))) + '</span></label></div>' +
+      '<div class="field"><span class="legend">Payment</span>' +
+        methods.map(function (m, i) { return '<label class="opt"><input type="radio" name="pay" value="' + m.v + '"' + (i === 0 ? ' checked' : '') + '><span>' + GD.esc(m.label) + '<small>' + GD.esc(m.hint) + '</small></span></label>'; }).join('') +
+      '</div>' +
+      '<div class="field" id="trxWrap" style="display:none"><label for="trx">Transaction ID</label><input class="in" id="trx" maxlength="40" autocomplete="off" placeholder="e.g. 9AB3C4D5E6"></div>' +
+      '<div class="field"><label for="notes">Note (optional)</label><input class="in" id="notes" maxlength="300"></div>' +
+      '<div class="err" id="err" role="alert"></div>' +
+      '<button class="pill btn" id="go" type="submit">Place Order</button></form>' +
+      '<a class="link-line" href="cart.html">Back to cart</a>';
+
+    var f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
+    if (user) { document.getElementById('name').value = user.name || ''; document.getElementById('phone').value = user.phone || ''; }
+
+    function area() { return f.elements.area.value; }
+    function pay() { return f.elements.pay.value; }
+    function refresh() {
+      var s = shipFor(area());
+      document.getElementById('sShip').textContent = s === 0 ? 'Free' : GD.fmt(s);
+      document.getElementById('sTotal').textContent = GD.fmt(subtotal + s);
+      document.getElementById('trxWrap').style.display = pay() === 'cod' ? 'none' : 'block';
+    }
+    f.addEventListener('change', refresh); refresh();
+
+    function show(msg) { err.textContent = msg; err.classList.add('show'); err.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      err.classList.remove('show');
+      var body = {
+        items: cart.map(function (i) { return { id: i.id, qty: i.qty }; }),
+        name: document.getElementById('name').value, phone: document.getElementById('phone').value,
+        address: document.getElementById('address').value, area: area(), notes: document.getElementById('notes').value,
+        payment_method: pay(), trx_id: document.getElementById('trx').value
+      };
+      go.disabled = true; go.textContent = 'Placing order…';
+      GD.api('orders', { method: 'POST', body: body }).then(function (r) {
+        try { sessionStorage.setItem('gd_last_order', JSON.stringify(r)); } catch (x) { /* ignore */ }
+        GD.cart.clear();
+        location.href = 'order-success.html';
+      }).catch(function (e2) {
+        go.disabled = false; go.textContent = 'Place Order';
+        show(e2.message + (e2.status === 409 ? ' (Go back to your cart to update it.)' : ''));
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

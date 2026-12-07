@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Product — Girls Dinner BD</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=League+Spartan:wght@400;600;700;800&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+<div class="app">
+<main id="main">
+<div id="box"><p class="loading">Loading…</p></div>
+</main>
+</div>
+<script src="assets/shared.js"></script>
+<script>
+(function () {
+  GD.chrome(-1);
+  var box = document.getElementById('box');
+  var id = GD.qs('id');
+  if (!/^\d+$/.test(id || '')) { box.innerHTML = '<p class="empty-note">Product not found ♡</p><a class="link-line" href="shop.html">See all products</a>'; return; }
+  GD.settings().then(function () { return GD.api('products/' + id); }).then(function (d) {
+    var p = d.product, qty = 1;
+    document.title = p.name + ' — Girls Dinner BD';
+    var src = GD.safeSrc(p.photo);
+    var img = src ? '<img src="' + GD.esc(src) + '" alt="' + GD.esc(p.name) + '">' : '';
+    var old = p.old_price > p.price ? ' <s class="old">' + GD.esc(GD.fmt(p.old_price)) + '</s>' : '';
+    var max = Math.min(20, p.stock);
+    var stockText = p.stock <= 0 ? 'Sold out' : p.stock <= 5 ? 'Only ' + p.stock + ' left!' : 'In stock';
+    box.innerHTML =
+      '<div class="frame pd-frame">' + img + '</div>' +
+      '<h1 class="pd-name">' + GD.esc(p.name) + '</h1>' +
+      (p.category_name ? '<a class="pd-cat" href="shop.html?category=' + p.category_id + '">' + GD.esc(p.category_name) + '</a>' : '') +
+      '<div class="pd-price">' + GD.esc(GD.fmt(p.price)) + old + '</div>' +
+      '<div class="stock">' + stockText + '</div>' +
+      (p.description ? '<div class="pd-desc">' + GD.esc(p.description) + '</div>' : '') +
+      (p.stock > 0 ? '<div class="qty-line"><span>Quantity</span><div class="stepper"><button type="button" id="minus" aria-label="Less">−</button><span id="q">1</span><button type="button" id="plus" aria-label="More">+</button></div></div>' : '') +
+      '<div class="btn-row">' +
+        '<button class="pill btn" id="addBtn" type="button"' + (p.stock <= 0 ? ' disabled' : '') + '>' + (p.stock <= 0 ? 'Sold out' : 'Add to Cart') + '</button>' +
+        (p.stock > 0 ? '<button class="pill btn white" id="buyBtn" type="button">Buy Now</button>' : '') +
+      '</div><a class="link-line" href="shop.html">Keep shopping</a>';
+    if (p.stock <= 0) return;
+    var qEl = document.getElementById('q');
+    document.getElementById('minus').onclick = function () { if (qty > 1) { qty--; qEl.textContent = qty; } };
+    document.getElementById('plus').onclick = function () { if (qty < max) { qty++; qEl.textContent = qty; } else GD.toast(max < 20 ? 'Only ' + max + ' available' : 'Maximum 20 per order'); };
+    var addBtn = document.getElementById('addBtn');
+    addBtn.onclick = function () {
+      var r = GD.cart.add(p.id, qty, p.stock);
+      if (!r.ok) { GD.toast(r.message); return; }
+      addBtn.classList.add('added'); addBtn.textContent = 'Added ✓';
+      var b = document.getElementById('badge'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+      GD.toast('Added to cart ♡');
+      setTimeout(function () { addBtn.classList.remove('added'); addBtn.textContent = 'Add to Cart'; }, 1400);
+    };
+    document.getElementById('buyBtn').onclick = function () {
+      var r = GD.cart.add(p.id, qty, p.stock);
+      if (!r.ok && r.message === 'Sold out') { GD.toast(r.message); return; }
+      location.href = 'checkout.html';
+    };
+  }).catch(function (e) {
+    box.innerHTML = '<p class="empty-note">' + GD.esc(e.status === 404 ? 'Product not found ♡' : e.message) + '</p><a class="link-line" href="shop.html">See all products</a>';
+  });
+})();
+</script>
+</body>
+</html>

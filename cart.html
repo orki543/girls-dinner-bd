@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Cart — Girls Dinner BD</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=League+Spartan:wght@400;600;700;800&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+<div class="app">
+<main id="main">
+<h1 class="page-title">My Cart</h1>
+<div id="box"><p class="loading">Loading…</p></div>
+</main>
+</div>
+<script src="assets/shared.js"></script>
+<script>
+(function () {
+  GD.chrome(2);
+  var box = document.getElementById('box');
+  var removedNames = [];
+
+  function load() {
+    var cart = GD.cart.get();
+    if (!cart.length) { empty(); return; }
+    var ids = cart.map(function (i) { return i.id; }).join(',');
+    GD.settings().then(function () { return GD.api('products?ids=' + ids + '&limit=100'); }).then(function (d) {
+      var byId = {}; d.products.forEach(function (p) { byId[p.id] = p; });
+      var rows = [], notes = [];
+      cart.forEach(function (i) {
+        var p = byId[i.id];
+        if (!p) { GD.cart.remove(i.id); notes.push('An item is no longer available and was removed.'); return; }
+        if (p.stock <= 0) { GD.cart.remove(i.id); notes.push('"' + p.name + '" is sold out and was removed.'); return; }
+        if (i.qty > p.stock) { GD.cart.setQty(i.id, p.stock); i.qty = p.stock; notes.push('Only ' + p.stock + ' left of "' + p.name + '".'); }
+        rows.push({ p: p, qty: i.qty });
+      });
+      render(rows, notes);
+    }).catch(function (e) { box.innerHTML = '<p class="empty-note">' + GD.esc(e.message) + '</p>'; });
+  }
+
+  function empty() {
+    box.innerHTML = '<p class="empty-note">Your cart is empty ♡</p><div class="btn-row"><a class="pill btn" href="shop.html">Start Shopping</a></div>';
+  }
+
+  function render(rows, notes) {
+    if (!rows.length) { empty(); if (notes.length) box.insertAdjacentHTML('afterbegin', '<div class="note-warn">' + GD.esc(notes.join(' ')) + '</div>'); return; }
+    var subtotal = 0;
+    var html = notes.length ? '<div class="note-warn">' + GD.esc(notes.join(' ')) + '</div>' : '';
+    rows.forEach(function (r) {
+      subtotal += r.p.price * r.qty;
+      var src = GD.safeSrc(r.p.photo);
+      html += '<div class="row" data-id="' + r.p.id + '">' +
+        '<a href="product.html?id=' + r.p.id + '"><div class="frame">' + (src ? '<img src="' + GD.esc(src) + '" alt="">' : '') + '</div></a>' +
+        '<div><h4>' + GD.esc(r.p.name) + '</h4><div class="price">' + GD.esc(GD.fmt(r.p.price)) + '</div>' +
+        '<div class="row-bottom"><div class="stepper"><button type="button" data-act="minus" aria-label="Less">−</button><span>' + r.qty + '</span><button type="button" data-act="plus" aria-label="More">+</button></div>' +
+        '<button type="button" class="rm" data-act="rm">Remove</button></div></div></div>';
+    });
+    html += '<div class="sum"><div class="total"><span>Subtotal</span><span>' + GD.esc(GD.fmt(subtotal)) + '</span></div></div>' +
+      '<p class="sub" style="margin:14px 0 0">Delivery charge is added at checkout</p>' +
+      '<div class="btn-row"><a class="pill btn" href="checkout.html">Checkout</a><a class="pill btn white" href="shop.html">Keep Shopping</a></div>';
+    box.innerHTML = html;
+    box.onclick = function (e) {
+      var b = e.target.closest('button[data-act]'); if (!b) return;
+      var row = b.closest('.row'); var id = Number(row.dataset.id);
+      var r = rows.filter(function (x) { return x.p.id === id; })[0];
+      var act = b.dataset.act;
+      if (act === 'rm') GD.cart.remove(id);
+      else if (act === 'minus') { if (r.qty <= 1) return; GD.cart.setQty(id, r.qty - 1); }
+      else if (act === 'plus') {
+        var limit = Math.min(20, r.p.stock);
+        if (r.qty >= limit) { GD.toast(limit < 20 ? 'Only ' + limit + ' available' : 'Maximum 20 per order'); return; }
+        GD.cart.setQty(id, r.qty + 1);
+      }
+      load();
+    };
+  }
+  load();
+})();
+</script>
+</body>
+</html>

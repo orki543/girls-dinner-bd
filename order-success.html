@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Order placed — Girls Dinner BD</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=League+Spartan:wght@400;600;700;800&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+<div class="app">
+<main id="main">
+<div id="box"></div>
+</main>
+</div>
+<script src="assets/shared.js"></script>
+<script>
+(function () {
+  GD.chrome(-1);
+  var box = document.getElementById('box'), o = null;
+  try { o = JSON.parse(sessionStorage.getItem('gd_last_order') || 'null'); } catch (e) { o = null; }
+  GD.settings().then(function () {
+    if (!o || !o.order_no) {
+      box.innerHTML = '<h1 class="page-title">Thank you ♡</h1><p class="say">If you just placed an order, you can find it in your account.</p>' +
+        '<div class="btn-row"><a class="pill btn" href="account.html">My Orders</a><a class="pill btn white" href="index.html">Home</a></div>';
+      return;
+    }
+    var how = o.payment_method === 'cod' ? 'Please keep ' + GD.fmt(o.total) + ' ready. You pay when your order arrives.'
+      : 'We will check your payment and confirm your order soon.';
+    box.innerHTML = '<div class="big-heart">♡</div><h1 class="page-title" style="margin-bottom:8px">Order placed!</h1>' +
+      '<p class="say">Thank you so much. Your order number is</p><div class="order-no">' + GD.esc(o.order_no) + '</div>' +
+      '<div class="sum"><div><span>Subtotal</span><span>' + GD.esc(GD.fmt(o.subtotal)) + '</span></div>' +
+      '<div><span>Delivery</span><span>' + (o.shipping ? GD.esc(GD.fmt(o.shipping)) : 'Free') + '</span></div>' +
+      '<div class="total"><span>Total</span><span>' + GD.esc(GD.fmt(o.total)) + '</span></div></div>' +
+      '<p class="say" style="margin-top:20px">' + GD.esc(how) + '</p>' +
+      '<div class="btn-row"><a class="pill btn" href="index.html">Keep Shopping</a><a class="pill btn white" href="account.html">My Orders</a></div>';
+  });
+})();
+</script>
+</body>
+</html>

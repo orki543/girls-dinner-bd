@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Account — Girls Dinner BD</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=League+Spartan:wght@400;600;700;800&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+<div class="app">
+<main id="main">
+<h1 class="page-title">My Account</h1>
+<div id="box"><p class="loading">Loading…</p></div>
+</main>
+</div>
+<script src="assets/shared.js"></script>
+<script>
+(function () {
+  GD.chrome(3);
+  var box = document.getElementById('box');
+  var LABEL = { pending: 'Pending', confirmed: 'Confirmed', shipped: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled' };
+  var PAY = { cod: 'Cash on delivery', bkash: 'bKash', nagad: 'Nagad' };
+  GD.me().then(function (u) {
+    if (!u) { location.replace('login.html?next=account.html'); return; }
+    return GD.settings().then(function () { return GD.api('orders'); }).then(function (d) {
+      var html = '<div class="me-card"><b>' + GD.esc(u.name) + '</b>' + GD.esc(u.email) + (u.phone ? '<br>' + GD.esc(u.phone) : '') + '</div>';
+      html += '<h2 class="h2">My Orders</h2>';
+      if (!d.orders.length) html += '<p class="empty-note" style="padding:10px 0 20px">No orders yet ♡</p>';
+      d.orders.forEach(function (o) {
+        var when = new Date(String(o.created_at).replace(' ', 'T') + 'Z');
+        html += '<div class="order"><div class="order-head"><span>' + GD.esc(o.order_no) + '</span><span class="status ' + GD.esc(o.status) + '">' + GD.esc(LABEL[o.status] || o.status) + '</span></div>' +
+          '<small>' + GD.esc(isNaN(when) ? '' : when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) + ' · ' + GD.esc(PAY[o.payment_method] || o.payment_method) + '</small><ul>' +
+          o.items.map(function (i) { return '<li><span>' + GD.esc(i.name) + ' × ' + i.qty + '</span><span>' + GD.esc(GD.fmt(i.price * i.qty)) + '</span></li>'; }).join('') +
+          '</ul><div class="t"><span>Total</span><span>' + GD.esc(GD.fmt(o.total)) + '</span></div></div>';
+      });
+      html += '<div class="btn-row"><button class="pill btn white" id="out" type="button">Log out</button></div>';
+      box.innerHTML = html;
+      document.getElementById('out').onclick = function () {
+        GD.api('auth/logout', { method: 'POST', body: {} }).then(function () { location.href = 'index.html'; }).catch(function () { location.href = 'index.html'; });
+      };
+    });
+  }).catch(function (e) { box.innerHTML = '<p class="empty-note">' + GD.esc(e.message) + '</p>'; });
+})();
+</script>
+</body>
+</html>

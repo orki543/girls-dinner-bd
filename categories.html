@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Categories — Girls Dinner BD</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=League+Spartan:wght@400;600;700;800&family=Lora:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#DA78A8;
+    --pink-light:#FBAFED;
+    --ink:#000;
+    --white:#fff;
+    --nav-h:84px;
+    --ease:cubic-bezier(.22,.8,.26,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--pink);
+    font-family:'League Spartan',system-ui,sans-serif;
+    color:var(--ink);
+    overflow-x:hidden;
+    animation:pageIn .6s var(--ease);
+  }
+  body.leaving{opacity:0;transition:opacity .3s}
+  @keyframes pageIn{from{opacity:0}to{opacity:1}}
+  .app{max-width:480px;margin:0 auto;padding-bottom:calc(var(--nav-h) + 40px);position:relative;min-height:100svh}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- HEADER (same as front page) ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:var(--pink);
+    padding:4px 16px 12px;
+    display:grid;grid-template-columns:1fr auto;align-items:end;
+    transition:box-shadow .35s var(--ease);
+  }
+  header.scrolled{box-shadow:0 6px 18px rgba(120,30,80,.22)}
+  .brand-wrap{display:flex;flex-direction:column;align-items:center;padding-left:clamp(0px,8vw,48px);min-width:0}
+  .brand{font-family:'Chewy',cursive;color:var(--white);font-size:22px;letter-spacing:.5px;line-height:1.1;margin-bottom:4px}
+  .search{
+    width:100%;max-width:280px;height:50px;
+    background:var(--white);border:2.5px solid var(--ink);border-radius:30px;
+    display:flex;align-items:center;padding:0 10px 0 20px;
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .search:focus-within{transform:scale(1.03);box-shadow:0 0 0 4px rgba(255,255,255,.45)}
+  .search input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:'League Spartan',sans-serif;font-size:20px;color:var(--pink);letter-spacing:.5px}
+  .search input::placeholder{color:var(--pink)}
+  .search svg{width:38px;height:38px;flex:none;transition:transform .35s var(--ease)}
+  .search:focus-within svg{transform:rotate(-12deg) scale(1.08)}
+  .burger{width:50px;display:flex;flex-direction:column;gap:5px;margin:0 0 4px 10px;padding:4px 0}
+  .burger span{display:block;height:14px;background:var(--white);border:1.5px solid var(--ink);border-radius:10px;border-bottom-width:3px;transition:transform .4s var(--ease), opacity .3s}
+  .burger.open span:nth-child(1){transform:translateY(19px) rotate(45deg)}
+  .burger.open span:nth-child(2){opacity:0;transform:scaleX(.2)}
+  .burger.open span:nth-child(3){transform:translateY(-19px) rotate(-45deg)}
+
+  /* ---------- DRAWER ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(60,10,35,.35);opacity:0;pointer-events:none;transition:opacity .4s;z-index:60}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(78vw,320px);z-index:70;background:var(--pink);border-left:3px solid var(--ink);padding:90px 26px 26px;display:flex;flex-direction:column;gap:14px;transform:translateX(105%);transition:transform .5s var(--ease)}
+  .drawer.open{transform:none}
+  .drawer a{font-weight:700;font-size:20px;color:var(--white);padding:10px 4px;border-bottom:2px dashed rgba(255,255,255,.55);opacity:0;transform:translateX(20px);transition:opacity .4s, transform .4s var(--ease)}
+  .drawer.open a{opacity:1;transform:none}
+  .drawer.open a:nth-child(2){transition-delay:.05s}.drawer.open a:nth-child(3){transition-delay:.1s}
+  .drawer.open a:nth-child(4){transition-delay:.15s}.drawer.open a:nth-child(5){transition-delay:.2s}
+  .drawer.open a:nth-child(6){transition-delay:.25s}
+  .drawer a.current{color:var(--ink)}
+  .drawer-close{position:absolute;top:24px;right:24px;font-size:34px;color:var(--white);line-height:1}
+
+  /* ---------- CATEGORIES ---------- */
+  section{padding:0 22px}
+  .cats{padding:40px 18px 0}
+  .serif-title{
+    font-family:'Lora',serif;color:var(--white);font-size:28px;line-height:1.3;
+    text-align:center;margin-bottom:34px;
+    opacity:0;animation:up .7s .1s var(--ease) forwards;
+  }
+  @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:14px;row-gap:22px}
+  @media (min-width:440px){.grid{grid-template-columns:repeat(4,1fr)}}
+  .tile{text-align:center;display:block;opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease), transform .8s var(--ease)}
+  .tile.in{opacity:1;transform:none}
+  .tile.hide{display:none}
+  .frame{aspect-ratio:1;background:var(--white);border:1.5px solid var(--ink);overflow:hidden;position:relative;transition:transform .4s var(--ease), box-shadow .4s var(--ease)}
+  .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .frame::before{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;z-index:1;background:linear-gradient(100deg,transparent,rgba(218,120,168,.18),transparent);transition:left .7s var(--ease)}
+  .tile:hover .frame{transform:translateY(-4px) rotate(-1deg);box-shadow:4px 5px 0 var(--ink)}
+  .tile:hover .frame::before{left:130%}
+  .tile:active .frame{transform:scale(.97)}
+  .tile h3{font-weight:700;font-size:15px;line-height:1.15;margin-top:6px;word-break:break-word}
+  .empty{display:none;text-align:center;color:var(--white);font-weight:700;font-size:18px;margin-top:30px}
+  .empty.show{display:block}
+
+  /* ---------- BOTTOM NAV ---------- */
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--pink);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(120,30,80,.18)}
+  .tabs-inner{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;color:var(--white);height:64px;position:relative;transition:transform .3s var(--ease)}
+  .tab svg{width:40px;height:40px;transition:transform .4s var(--ease)}
+  .tab b{font-weight:700;font-size:14px;letter-spacing:.3px}
+  .tab:hover svg{transform:translateY(-3px)}
+  .tab:active{transform:scale(.92)}
+  .tab.active b{font-size:16px}
+  .indicator{position:absolute;bottom:-6px;left:30%;height:3px;width:15%;background:var(--white);border-radius:3px}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+    .tile{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header id="top">
+    <div class="brand-wrap">
+      <a class="brand" href="index.html">Girls Dinner BD</a>
+      <form class="search" role="search" onsubmit="event.preventDefault()">
+        <input type="search" id="search" placeholder="Search" aria-label="Search categories">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="16" cy="16" r="12" fill="#DA78A8" stroke="#000" stroke-width="2.4"/>
+          <path d="M9 13a8 8 0 0 1 6-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M25 25l10 10" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+          <path d="M25 25l10 10" stroke="#DA78A8" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </form>
+    </div>
+    <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </header>
+
+  <!-- CATEGORIES -->
+  <section class="cats">
+    <h1 class="serif-title" id="title">Categories</h1>
+    <div class="grid" id="grid">
+      <a class="tile" href="#"><div class="frame"></div><h3>Name</h3></a>
+      <a class="tile" href="#"><div class="frame"></div><h3>Name</h3></a>
+      <a class="tile" href="#"><div class="frame"></div><h3>Name</h3></a>
+      <a class="tile" href="#"><div class="frame"></div><h3>Name</h3></a>
+    </div>
+    <p class="empty" id="empty">No category found ♡</p>
+  </section>
+</div>
+
+<!-- ☰ MENU (right corner) -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="drawer-close" id="closeDrawer" aria-label="Close menu">&times;</button>
+  <a href="index.html">Home</a>
+  <a href="index.html#shop">Accessories</a>
+  <a href="index.html#new">New Arrivals</a>
+  <a href="categories.html" class="current">Categories</a>
+  <a href="index.html#contact">Support</a>
+</aside>
+
+<!-- BOTTOM MENU -->
+<nav class="tabs" aria-label="Main">
+  <div class="tabs-inner">
+    <a class="tab" href="index.html">
+      <svg viewBox="0 0 48 48" fill="#fff"><path d="M24 4L3 22h6v20h11V30h8v12h11V22h6z"/></svg>
+      <b>HOME</b>
+    </a>
+    <a class="tab active" href="categories.html">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5"><rect x="5" y="5" width="16" height="16"/><rect x="27" y="5" width="16" height="16"/><rect x="5" y="27" width="16" height="16"/><rect x="27" y="27" width="16" height="16"/></svg>
+      <b>CATEGORIES</b>
+    </a>
+    <a class="tab" href="#" id="cartTab">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M2 5h6l6 27h24"/><path d="M10 12h34l-4 16H14"/><path d="M19 12v16M26 12v16M33 12v16M12 20h30"/><circle cx="17" cy="40" r="3.5" fill="#fff"/><circle cx="36" cy="40" r="3.5" fill="#fff"/></svg>
+      <b>CART</b>
+    </a>
+    <a class="tab" href="#" id="loginTab">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="24" cy="13" r="8"/><path d="M11 32a13 13 0 0 1 26 0"/><rect x="4" y="32" width="40" height="11"/><path d="M17 38h14" stroke-dasharray="2 2.5"/></svg>
+      <b>LOGIN</b>
+    </a>
+    <span class="indicator"></span>
+  </div>
+</nav>
+
+<script src="assets/shared.js"></script>
+<script>
+  const has = v => v !== undefined && v !== null && String(v).trim() !== "";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  GD.initTabs();
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("empty");
+  let tiles = [];
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+  }), { threshold: .12 });
+
+  // ---- categories come from the shop ----
+  function render(CATS) {
+    grid.innerHTML = CATS.map(c => {
+      const name = has(c.name) ? c.name : "Name";
+      const src = GD.safeSrc(c.photo);
+      const img = src ? `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy">` : "";
+      return `<a class="tile" href="shop.html?category=${c.id}"><div class="frame">${img}</div><h3>${esc(name)}</h3></a>`;
+    }).join("");
+    tiles = [...grid.querySelectorAll(".tile")];
+    tiles.forEach((t, i) => { t.style.transitionDelay = (i % 4) * .08 + .1 + "s"; io.observe(t); });
+    empty.classList.toggle("show", tiles.length === 0);
+  }
+  GD.api("categories").then(d => render(d.categories)).catch(() => { grid.innerHTML = ""; empty.textContent = "Could not load categories. Please refresh."; empty.classList.add("show"); });
+
+  // ---- search filters the categories ----
+  document.getElementById("search").addEventListener("input", e => {
+    const q = e.target.value.trim().toLowerCase();
+    let shown = 0;
+    tiles.forEach(t => {
+      const ok = t.querySelector("h3").textContent.toLowerCase().includes(q);
+      t.classList.toggle("hide", !ok);
+      if (ok) { shown++; t.classList.add("in"); }
+    });
+    empty.textContent = "No category found ♡";
+    empty.classList.toggle("show", shown === 0);
+  });
+
+  // ---- header shadow ----
+  const header = document.getElementById("top");
+  addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+  // ---- ☰ menu ----
+  const burger = document.getElementById("burger"), drawer = document.getElementById("drawer"), scrim = document.getElementById("scrim");
+  const setMenu = open => {
+    burger.classList.toggle("open", open); drawer.classList.toggle("open", open);
+    scrim.classList.toggle("show", open); drawer.setAttribute("aria-hidden", !open);
+  };
+  burger.onclick = () => setMenu(!drawer.classList.contains("open"));
+  scrim.onclick = () => setMenu(false);
+  document.getElementById("closeDrawer").onclick = () => setMenu(false);
+  drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+
+  // ---- smooth fade when going to another page of your site ----
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a"); if (!a) return;
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#") || a.target === "_blank" || /^(https?:|tel:|mailto:)/i.test(href)) return;
+    e.preventDefault();
+    document.body.classList.add("leaving");
+    setTimeout(() => { location.href = href; }, 280);
+  });
+  addEventListener("pageshow", () => document.body.classList.remove("leaving"));
+</script>
+</body>
+</html>

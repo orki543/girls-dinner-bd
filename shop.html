@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Shop — Girls Dinner BD</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=League+Spartan:wght@400;600;700;800&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+<div class="app">
+<main id="main">
+<h1 class="page-title" id="title">All Products</h1>
+<div class="pgrid" id="grid"><p class="loading">Loading…</p></div>
+</main>
+</div>
+<script src="assets/shared.js"></script>
+<script>
+(function () {
+  var q = (GD.qs('q') || '').slice(0, 60), cat = GD.qs('category') || '', filter = GD.qs('filter') || '';
+  GD.chrome(/^\d+$/.test(cat) ? 1 : -1, q);
+  GD.bindAddButtons();
+  var title = document.getElementById('title'), grid = document.getElementById('grid');
+  var params = new URLSearchParams();
+  if (/^\d+$/.test(cat)) params.set('category', cat);
+  if (q) params.set('q', q);
+  if (filter === 'new' || filter === 'featured') params.set('filter', filter);
+  title.textContent = q ? 'Search: ' + q : filter === 'new' ? 'New Arrivals' : filter === 'featured' ? 'Best Sellers' : 'All Products';
+  GD.settings().then(function () { return GD.api('products?' + params.toString()); }).then(function (d) {
+    if (d.category_name) title.textContent = d.category_name;
+    document.title = title.textContent + ' — Girls Dinner BD';
+    grid.innerHTML = d.products.length ? d.products.map(GD.cardHTML).join('') : '<p class="empty-note">Nothing here yet ♡</p>';
+  }).catch(function (e) { grid.innerHTML = '<p class="empty-note">' + GD.esc(e.message) + '</p>'; });
+})();
+</script>
+</body>
+</html>
